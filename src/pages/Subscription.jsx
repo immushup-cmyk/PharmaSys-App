@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, LogOut, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, LogOut, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { auth } from '../lib/firebase';
 import { databaseService } from '../lib/databaseService';
 import { useAuth } from '../context/AuthContext';
@@ -136,9 +136,14 @@ const Subscription = () => {
           {loading ? 'Processing...' : 'Pay ₹199 Now'}
         </button>
 
-        <button onClick={handleLogout} className="btn btn-secondary" style={{ width: '100%', marginTop: '1rem' }}>
-          <LogOut size={18} /> Logout
-        </button>
+        <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+          <button onClick={() => navigate(-1)} className="btn btn-secondary" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
+            <ArrowLeft size={18} /> Back
+          </button>
+          <button onClick={handleLogout} className="btn btn-secondary" style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem' }}>
+            <LogOut size={18} /> Logout
+          </button>
+        </div>
       </div>
     </div>
   );

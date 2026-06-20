@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { auth, db } from "../lib/firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
-import { ref, get, child } from "firebase/database";
+import { ref, onValue } from "firebase/database";
 
 const AuthContext = createContext();
 
@@ -13,26 +13,37 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    let unsubscribeProfile;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
       
       if (user) {
-        // Fetch extra user details (subscription, store name) from RTDB
-        const dbRef = ref(db);
-        const userSnapshot = await get(child(dbRef, `users/${user.uid}/profile`));
-        if (userSnapshot.exists()) {
-          setUserData(userSnapshot.val());
-        } else {
-          setUserData(null);
-        }
+        // Listen to extra user details (subscription, store name) from RTDB in real-time
+        const profileRef = ref(db, `users/${user.uid}/profile`);
+        unsubscribeProfile = onValue(profileRef, (snapshot) => {
+          if (snapshot.exists()) {
+            setUserData(snapshot.val());
+          } else {
+            setUserData(null);
+          }
+          setLoading(false);
+        });
       } else {
+        if (unsubscribeProfile) {
+          unsubscribeProfile();
+        }
         setUserData(null);
+        setLoading(false);
       }
-      
-      setLoading(false);
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribeAuth();
+      if (unsubscribeProfile) {
+        unsubscribeProfile();
+      }
+    };
   }, []);
 
   const logout = () => {

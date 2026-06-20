@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { databaseService } from '../lib/databaseService';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { Save, ShieldCheck, Cloud, AlertCircle, CreditCard, CheckCircle2 } from 'lucide-react';
+import { Save, ShieldCheck, Cloud, AlertCircle, CreditCard, CheckCircle2, DownloadCloud, RefreshCw } from 'lucide-react';
 
 const Settings = () => {
   const { currentUser, userData } = useAuth();
@@ -65,6 +65,20 @@ const Settings = () => {
     localStorage.setItem('currency', currency);
     document.documentElement.setAttribute('data-theme', theme);
     alert('General settings saved!');
+  };
+
+  const handleCheckForUpdates = () => {
+    try {
+      if (window.require) {
+        const { ipcRenderer } = window.require('electron');
+        ipcRenderer.send('check-for-updates');
+        alert('Checking for updates in the background. You will be notified if a new version is available.');
+      } else {
+        alert('App updates can only be checked in the installed desktop version.');
+      }
+    } catch (e) {
+      alert('Cannot check for updates right now.');
+    }
   };
 
   const isPro = userData?.subscription?.status === 'active';
@@ -180,6 +194,17 @@ const Settings = () => {
         </div>
         <button className="btn btn-primary" onClick={handleSaveGeneral}>
           <Save size={18} /> Save Preferences
+        </button>
+      </div>
+
+      {/* Software Update */}
+      <div className="glass-panel" style={{ padding: '2rem', marginBottom: '2rem' }}>
+        <h3 style={{ marginTop: 0, marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <DownloadCloud size={20} /> Software Update
+        </h3>
+        <p style={{ color: 'var(--text-secondary)' }}>Check if a newer version of PharmaSys is available. We recommend staying up-to-date.</p>
+        <button className="btn btn-secondary" onClick={handleCheckForUpdates} style={{ marginTop: '1rem', display: 'flex', alignItems: 'center' }}>
+          <RefreshCw size={18} style={{ marginRight: '0.5rem' }} /> Check for Updates
         </button>
       </div>
 
