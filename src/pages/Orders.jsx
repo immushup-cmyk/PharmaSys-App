@@ -11,13 +11,20 @@ const Orders = () => {
     const fetchLowStock = async () => {
       if (!currentUser) return;
       const allMeds = await databaseService.getMedicines(currentUser.uid);
-      const lowStock = allMeds.filter(m => (m.stock > 0 || m.buyPrice > 0) && m.stock < 300);
+      const lowStock = allMeds.filter(m => (m.stock > 0 || m.buyPrice > 0) && m.stock < 300).map(m => ({
+        ...m,
+        orderQuantity: 300 - m.stock
+      }));
       setLowStockMeds(lowStock);
     };
     fetchLowStock();
   }, [currentUser]);
 
-  const totalValueToOrder = lowStockMeds.reduce((acc, med) => acc + ((med.buyPrice || med.price) * (300 - med.stock)), 0);
+  const totalValueToOrder = lowStockMeds.reduce((acc, med) => acc + ((med.buyPrice || med.price) * (med.orderQuantity || 0)), 0);
+
+  const handleQuantityChange = (id, newQty) => {
+    setLowStockMeds(lowStockMeds.map(m => m.id === id ? { ...m, orderQuantity: Number(newQty) } : m));
+  };
 
   return (
     <div>
@@ -48,8 +55,18 @@ const Orders = () => {
                 <td style={{ fontWeight: '600' }}>{med.name}</td>
                 <td>{med.company}</td>
                 <td><span className="badge badge-danger">{med.stock}</span></td>
-                <td style={{ fontWeight: 'bold' }}>{300 - med.stock} units</td>
-                <td>₹{((300 - med.stock) * (med.buyPrice || med.price)).toFixed(2)}</td>
+                <td style={{ fontWeight: 'bold' }}>
+                  <input 
+                    type="number" 
+                    min="0" 
+                    className="input-field no-print" 
+                    style={{ width: '80px', padding: '0.2rem 0.5rem', textAlign: 'center' }} 
+                    value={med.orderQuantity} 
+                    onChange={e => handleQuantityChange(med.id, e.target.value)} 
+                  />
+                  <span className="print-only">{med.orderQuantity} units</span>
+                </td>
+                <td>₹{((med.orderQuantity || 0) * (med.buyPrice || med.price)).toFixed(2)}</td>
               </tr>
             ))}
             {lowStockMeds.length === 0 && (
