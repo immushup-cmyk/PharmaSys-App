@@ -16,6 +16,14 @@ const Register = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
     setError('');
+    
+    // Check if email is valid before proceeding
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setError('Please enter a valid email address (e.g. user@gmail.com).');
+      return;
+    }
+
     setLoading(true);
     
     try {
