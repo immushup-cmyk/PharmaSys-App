@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MedicalStore</string>
+    <string name="title_activity_main">MedicalStore</string>
+    <string name="package_name">com.universal.medicalstore</string>
+    <string name="custom_url_scheme">com.universal.medicalstore</string>
+</resources>

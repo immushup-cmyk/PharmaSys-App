@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin - PRO Activation Key Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/js-sha256/0.9.0/sha256.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 2rem; background: #f8fafc; color: #0f172a; }
+    .card { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); max-width: 500px; margin: 0 auto; border-top: 4px solid #3b82f6; }
+    input { width: 100%; padding: 0.8rem 1rem; margin: 1rem 0; box-sizing: border-box; font-size: 1.1rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+    input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.2); }
+    button { background: #3b82f6; color: white; border: none; padding: 1rem; width: 100%; font-size: 1.1rem; cursor: pointer; border-radius: 6px; font-weight: bold; transition: background 0.2s; }
+    button:hover { background: #2563eb; }
+    #result { margin-top: 1.5rem; padding: 1.5rem; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; display: none; text-align: center; }
+    .warning { font-size: 0.85rem; color: #dc2626; margin-top: 2rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2 style="margin-top: 0; color: #1e293b;">Admin Key Generator</h2>
+    <p style="color: #475569;">Enter the customer's unique Device ID to generate their specific offline PRO Activation Key.</p>
+    
+    <label style="font-weight: 600; font-size: 0.9rem;">Customer Device ID</label>
+    <input type="text" id="deviceId" placeholder="e.g. UM-A1B2-C3D4" />
+    
+    <button onclick="generate()">Generate Key</button>
+    
+    <div id="result">
+      <div style="font-size: 0.9rem; color: #166534; font-weight: bold; margin-bottom: 0.5rem;">Generated PRO Key:</div>
+      <h3 id="keyOutput" style="color: #15803d; letter-spacing: 2px; margin: 0; font-size: 1.5rem;"></h3>
+      <button onclick="copyKey()" style="background: transparent; border: 1px solid #15803d; color: #15803d; padding: 0.5rem; margin-top: 1rem; font-size: 0.9rem;">Copy to Clipboard</button>
+    </div>
+
+    <div class="warning">
+      WARNING: Keep this file completely secret and do not ship it with the application.
+    </div>
+  </div>
+
+  <script>
+    // Must match the secret in src/lib/license.js
+    const SECRET_SALT = "UNIVECEL_MED_STORE_2026_SECRET_KEY_$$$";
+    
+    function generate() {
+      const deviceId = document.getElementById('deviceId').value.trim().toUpperCase();
+      if (!deviceId) return alert('Please enter a valid Device ID');
+      
+      const hash = sha256(deviceId + SECRET_SALT);
+      const part = hash.substring(0, 16).toUpperCase();
+      const key = `PRO-${part.substring(0,4)}-${part.substring(4,8)}-${part.substring(8,12)}-${part.substring(12,16)}`;
+      
+      document.getElementById('keyOutput').innerText = key;
+      document.getElementById('result').style.display = 'block';
+    }
+
+    function copyKey() {
+      const key = document.getElementById('keyOutput').innerText;
+      navigator.clipboard.writeText(key).then(() => {
+        alert('Key copied to clipboard!');
+      });
+    }
+  </script>
+</body>
+</html>
