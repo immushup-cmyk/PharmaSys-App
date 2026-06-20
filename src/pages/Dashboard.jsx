@@ -19,7 +19,6 @@ const Dashboard = () => {
   const [taxData, setTaxData] = useState({ totalTax: 0, totalDiscount: 0 });
   const [printInvoice, setPrintInvoice] = useState(null);
   const [profile, setProfile] = useState({});
-  const [taxData, setTaxData] = useState({ totalTax: 0, totalDiscount: 0 });
 
   const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042'];
 
