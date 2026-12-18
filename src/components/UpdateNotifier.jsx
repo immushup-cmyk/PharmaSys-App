@@ -3,7 +3,7 @@ import { ref, onValue } from 'firebase/database';
 import { db } from '../lib/firebase';
 import { DownloadCloud, X } from 'lucide-react';
 
-export const APP_VERSION = '1.0.3';
+export const APP_VERSION = '1.0.4';
 export const GITHUB_REPO = 'immushup-cmyk/PharmaSys-App';
 
 export function isNewerVersion(latest, current = APP_VERSION) {
@@ -69,7 +69,7 @@ const UpdateNotifier = () => {
           setUpdateInfo(fbUpdate);
         }
       }
-    }, () => {});
+    }, () => { });
 
     return () => {
       active = false;
