@@ -1,7 +1,7 @@
 {
   "name": "pharmasys",
   "private": true,
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Medical Store Management System",
   "author": "Univecel",
   "type": "module",
@@ -67,6 +67,9 @@
     ],
     "win": {
       "target": "nsis"
+    },
+    "nsis": {
+      "artifactName": "PharmaSys-Setup-${version}.${ext}"
     },
     "publish": [
       {

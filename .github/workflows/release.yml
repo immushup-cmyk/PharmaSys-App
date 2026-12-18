@@ -62,7 +62,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-exe
-          path: dist-app/*.exe
+          path: |
+            dist-app/*.exe
+            dist-app/*.blockmap
+            dist-app/latest.yml
 
   publish-release:
     needs: [build-android, build-windows]
@@ -79,4 +82,6 @@ jobs:
           files: |
             artifacts/android-apk/app-debug.apk
             artifacts/windows-exe/*.exe
+            artifacts/windows-exe/*.blockmap
+            artifacts/windows-exe/latest.yml
           generate_release_notes: true
