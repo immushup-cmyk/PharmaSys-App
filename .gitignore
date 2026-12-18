@@ -9,12 +9,27 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-app
 dist-ssr
 dist-electron
+build
 release
+android/build
 android/app/build
 android/.gradle
 *.local
+
+# Sensitive / Credentials / Internal
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.key
+*serviceAccount*
+*firebase-adminsdk*
+google-services.json
+AUDIT_REPORT.md
 
 # Editor directories and files
 .vscode/*

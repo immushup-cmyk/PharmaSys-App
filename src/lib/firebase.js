@@ -28,7 +28,7 @@ try {
   if (typeof window !== "undefined") {
     analytics = getAnalytics(app);
   }
-} catch (e) {
+} catch {
   console.log("Analytics not supported in this environment");
 }
 

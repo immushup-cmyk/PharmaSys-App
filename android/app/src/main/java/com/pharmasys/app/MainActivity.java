@@ -1,4 +1,4 @@
-package com.universal.medicalstore;
+package com.pharmasys.app;
 
 import com.getcapacitor.BridgeActivity;
 

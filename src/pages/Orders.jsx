@@ -7,24 +7,61 @@ const Orders = () => {
   const { currentUser } = useAuth();
   const [lowStockMeds, setLowStockMeds] = useState([]);
 
+  const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
+
   useEffect(() => {
     const fetchLowStock = async () => {
       if (!currentUser) return;
       const allMeds = await databaseService.getMedicines(currentUser.uid);
-      const lowStock = allMeds.filter(m => (m.stock > 0 || m.buyPrice > 0) && m.stock < 300).map(m => ({
+      const lowStock = allMeds.filter(m => (m.stock > 0 || m.buyPrice > 0) && m.stock < 100).map(m => ({
         ...m,
-        orderQuantity: 300 - m.stock
+        orderQuantity: Math.max(50, 100 - m.stock),
+        isSelected: true
       }));
       setLowStockMeds(lowStock);
     };
     fetchLowStock();
   }, [currentUser]);
 
-  const totalValueToOrder = lowStockMeds.reduce((acc, med) => acc + ((med.buyPrice || med.price) * (med.orderQuantity || 0)), 0);
+  const totalValueToOrder = lowStockMeds
+    .filter(m => m.isSelected)
+    .reduce((acc, med) => acc + ((med.buyPrice || med.price) * (med.orderQuantity || 0)), 0);
 
   const handleQuantityChange = (id, newQty) => {
-    setLowStockMeds(lowStockMeds.map(m => m.id === id ? { ...m, orderQuantity: Number(newQty) } : m));
+    setLowStockMeds(lowStockMeds.map(m => m.id === id ? { ...m, orderQuantity: Math.max(0, parseInt(newQty, 10) || 0) } : m));
   };
+
+  const handleToggleSelect = (id) => {
+    setLowStockMeds(lowStockMeds.map(m => m.id === id ? { ...m, isSelected: !m.isSelected } : m));
+  };
+
+  const handleToggleSelectAll = (checked) => {
+    setLowStockMeds(lowStockMeds.map(m => ({ ...m, isSelected: checked })));
+  };
+
+  const handleSort = (key) => {
+    let direction = 'asc';
+    if (sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const sortedMeds = [...lowStockMeds].sort((a, b) => {
+    let aValue = a[sortConfig.key];
+    let bValue = b[sortConfig.key];
+    
+    if (sortConfig.key === 'cost') {
+      aValue = (a.orderQuantity || 0) * (a.buyPrice || a.price);
+      bValue = (b.orderQuantity || 0) * (b.buyPrice || b.price);
+    }
+
+    if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+    if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+    return 0;
+  });
+
+  const allSelected = lowStockMeds.length > 0 && lowStockMeds.every(m => m.isSelected);
 
   return (
     <div>
@@ -42,16 +79,32 @@ const Orders = () => {
         <table className="data-table">
           <thead>
             <tr>
-              <th>Medicine Name</th>
-              <th>Company</th>
-              <th>Current Stock</th>
+              <th className="no-print" style={{ width: '40px', textAlign: 'center' }}>
+                <input 
+                  type="checkbox" 
+                  checked={allSelected} 
+                  onChange={e => handleToggleSelectAll(e.target.checked)} 
+                  style={{ transform: 'scale(1.2)' }}
+                />
+              </th>
+              <th onClick={() => handleSort('name')} style={{ cursor: 'pointer' }}>Medicine Name {sortConfig.key === 'name' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}</th>
+              <th onClick={() => handleSort('company')} style={{ cursor: 'pointer' }}>Company {sortConfig.key === 'company' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}</th>
+              <th onClick={() => handleSort('stock')} style={{ cursor: 'pointer' }}>Current Stock {sortConfig.key === 'stock' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}</th>
               <th>Required to fill (Min 300)</th>
-              <th>Est. Cost (₹)</th>
+              <th onClick={() => handleSort('cost')} style={{ cursor: 'pointer' }}>Est. Cost (₹) {sortConfig.key === 'cost' ? (sortConfig.direction === 'asc' ? '↑' : '↓') : ''}</th>
             </tr>
           </thead>
           <tbody>
-            {lowStockMeds.map(med => (
-              <tr key={med.id}>
+            {sortedMeds.map(med => (
+              <tr key={med.id} className={!med.isSelected ? 'no-print' : ''} style={!med.isSelected ? { opacity: 0.5, backgroundColor: 'rgba(0,0,0,0.02)' } : {}}>
+                <td className="no-print" style={{ textAlign: 'center' }}>
+                  <input 
+                    type="checkbox" 
+                    checked={med.isSelected} 
+                    onChange={() => handleToggleSelect(med.id)} 
+                    style={{ transform: 'scale(1.2)' }}
+                  />
+                </td>
                 <td style={{ fontWeight: '600' }}>{med.name}</td>
                 <td>{med.company}</td>
                 <td><span className="badge badge-danger">{med.stock}</span></td>
@@ -71,7 +124,7 @@ const Orders = () => {
             ))}
             {lowStockMeds.length === 0 && (
               <tr>
-                <td colSpan="5" style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
                   All items are well stocked. No orders needed.
                 </td>
               </tr>

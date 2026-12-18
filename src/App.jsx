@@ -1,24 +1,38 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Sidebar from './components/Sidebar';
-import Dashboard from './pages/Dashboard';
-import Inventory from './pages/Inventory';
-import Billing from './pages/Billing';
-import Settings from './pages/Settings';
-import Orders from './pages/Orders';
-import Returns from './pages/Returns';
-import Customers from './pages/Customers';
-import Suppliers from './pages/Suppliers';
-import Subscription from './pages/Subscription';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import Support from './pages/Support';
-import SuperAdmin from './pages/SuperAdmin';
+import AppTour from './components/AppTour';
+import UpdateNotifier from './components/UpdateNotifier';
 import './index.css';
-import { MoreVertical, Lock } from 'lucide-react';
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Inventory = lazy(() => import('./pages/Inventory'));
+const Billing = lazy(() => import('./pages/Billing'));
+const Settings = lazy(() => import('./pages/Settings'));
+const Orders = lazy(() => import('./pages/Orders'));
+const Returns = lazy(() => import('./pages/Returns'));
+const Customers = lazy(() => import('./pages/Customers'));
+const Suppliers = lazy(() => import('./pages/Suppliers'));
+const Expenses = lazy(() => import('./pages/Expenses'));
+const TaxReturns = lazy(() => import('./pages/TaxReturns'));
+const Subscription = lazy(() => import('./pages/Subscription'));
+const Login = lazy(() => import('./pages/Login'));
+const Register = lazy(() => import('./pages/Register'));
+const Support = lazy(() => import('./pages/Support'));
+const SuperAdmin = lazy(() => import('./pages/SuperAdmin'));
+import { MoreVertical } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 
-export const ADMIN_EMAILS = ['sanan@gmail.com', 'admin@univecel.com', 'univecel@gmail.com', 'admin@gmail.com'];
+export const ADMIN_EMAILS = ['sanan@gmail.com', 'admin@univecel.com', 'univecel@gmail.com', 'admin@gmail.com', 'imnazirk@gmail.com'];
+export const ADMIN_PHONES = ['7717767610'];
+
+export const isSuperAdminUser = (currentUser, userData) => {
+  if (!currentUser) return false;
+  if (userData?.role === 'superadmin') return true;
+  if (ADMIN_EMAILS.includes(currentUser.email?.toLowerCase())) return true;
+  const digits = (currentUser.phoneNumber || '').replace(/[^0-9]/g, '');
+  return digits.length >= 10 && ADMIN_PHONES.some(p => digits.endsWith(p));
+};
 
 // Protect routes so only logged in users can see them
 const PrivateRoute = ({ children }) => {
@@ -30,12 +44,36 @@ const PrivateRoute = ({ children }) => {
 
 // Protect routes so only ADMIN users can see them
 const AdminRoute = ({ children }) => {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, userData, loading } = useAuth();
   if (loading) return <div>Loading Auth...</div>;
   if (!currentUser) return <Navigate to="/login" replace />;
   
-  if (!ADMIN_EMAILS.includes(currentUser.email?.toLowerCase())) {
+  if (!isSuperAdminUser(currentUser, userData)) {
     return <Navigate to="/dashboard" replace />;
+  }
+  return children;
+};
+
+// Fix #6: Enforce admin PIN verification at the route level to prevent URL hash bypass
+const PinRoute = ({ children }) => {
+  const { userData, sessionRole, checkAdminAccess } = useAuth();
+  const [accessGranted, setAccessGranted] = useState(null);
+
+  useEffect(() => {
+    if (!userData?.adminPin || sessionRole === 'admin') {
+      setAccessGranted(true);
+      return;
+    }
+    checkAdminAccess().then(granted => {
+      setAccessGranted(granted);
+    });
+  }, [userData?.adminPin, sessionRole]);
+
+  if (accessGranted === null) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', color: 'var(--text-secondary)' }}>Verifying PIN access...</div>;
+  }
+  if (!accessGranted) {
+    return <Navigate to="/billing" replace />;
   }
   return children;
 };
@@ -47,13 +85,14 @@ const SubscriptionRoute = ({ children }) => {
   if (!currentUser) return <Navigate to="/login" replace />;
   
   // Admins bypass subscription block
-  if (ADMIN_EMAILS.includes(currentUser.email?.toLowerCase())) {
+  if (isSuperAdminUser(currentUser, userData)) {
     return children;
   }
   
-  // Check if subscription is valid
-  const hasActiveSubscription = userData?.subscription?.status === 'active' && 
-                                new Date(userData?.subscription?.expiryDate) > new Date();
+  // Check if subscription is valid or if it is demo user
+  const isDemoUser = currentUser.email?.toLowerCase() === 'demo@pharmasys.com';
+  const hasActiveSubscription = isDemoUser || (userData?.subscription?.status === 'active' && 
+                                new Date(userData?.subscription?.expiryDate) > new Date());
 
   if (!hasActiveSubscription) {
     return (
@@ -146,13 +185,17 @@ const AppLayout = ({ children }) => {
 
   return (
     <div className="app-container">
+      <AppTour />
       {isSidebarOpen && (
         <div className="sidebar-overlay open" onClick={() => setIsSidebarOpen(false)}></div>
       )}
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
         <div className="mobile-header no-print">
-          <h2 style={{ fontSize: '1.2rem', margin: 0, color: 'var(--primary-color)' }}>{storeName.toUpperCase()}</h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <img src="./logo.png" alt="PharmaSys Logo" style={{ width: '28px', height: '28px', borderRadius: '6px', objectFit: 'cover' }} />
+            <h2 style={{ fontSize: '1.2rem', margin: 0, color: 'var(--primary-color)' }}>{storeName.toUpperCase()}</h2>
+          </div>
           <button className="mobile-menu-btn" onClick={() => setIsSidebarOpen(true)}>
             <MoreVertical size={28} />
           </button>
@@ -166,34 +209,44 @@ const AppLayout = ({ children }) => {
 };
 
 function App() {
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }, []);
+
   return (
     <AuthProvider>
+      <UpdateNotifier />
       <Router>
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/subscription" element={
-          <PrivateRoute>
-            <Subscription />
-          </PrivateRoute>
-        } />
+        <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', width: '100vw', background: 'var(--background-color)', color: 'var(--text-primary)' }}><h2>Loading...</h2></div>}>
+          <Routes>
+            {/* Public Routes */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/subscription" element={
+            <PrivateRoute>
+              <Subscription />
+            </PrivateRoute>
+          } />
 
-          {/* Protected Routes (Require Login) */}
-          <Route path="/" element={<Navigate to="/inventory" replace />} />
-          
-          <Route path="/dashboard" element={<PrivateRoute><SubscriptionRoute><AppLayout><Dashboard /></AppLayout></SubscriptionRoute></PrivateRoute>} />
-          <Route path="/inventory" element={<PrivateRoute><SubscriptionRoute><AppLayout><Inventory /></AppLayout></SubscriptionRoute></PrivateRoute>} />
-          <Route path="/billing" element={<PrivateRoute><SubscriptionRoute><AppLayout><Billing /></AppLayout></SubscriptionRoute></PrivateRoute>} />
-          <Route path="/orders" element={<PrivateRoute><SubscriptionRoute><AppLayout><Orders /></AppLayout></SubscriptionRoute></PrivateRoute>} />
-          <Route path="/returns" element={<PrivateRoute><SubscriptionRoute><AppLayout><Returns /></AppLayout></SubscriptionRoute></PrivateRoute>} />
-          <Route path="/customers" element={<PrivateRoute><SubscriptionRoute><AppLayout><Customers /></AppLayout></SubscriptionRoute></PrivateRoute>} />
-          <Route path="/suppliers" element={<PrivateRoute><SubscriptionRoute><AppLayout><Suppliers /></AppLayout></SubscriptionRoute></PrivateRoute>} />
-          <Route path="/settings" element={<PrivateRoute><AppLayout><Settings /></AppLayout></PrivateRoute>} />
-          
-          <Route path="/support" element={<PrivateRoute><AppLayout><Support /></AppLayout></PrivateRoute>} />
-          <Route path="/superadmin" element={<AdminRoute><AppLayout><SuperAdmin /></AppLayout></AdminRoute>} />
-        </Routes>
+            {/* Protected Routes (Require Login) */}
+            <Route path="/" element={<Navigate to="/inventory" replace />} />
+            
+            <Route path="/dashboard" element={<PrivateRoute><SubscriptionRoute><AppLayout><PinRoute><Dashboard /></PinRoute></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/inventory" element={<PrivateRoute><SubscriptionRoute><AppLayout><Inventory /></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/billing" element={<PrivateRoute><SubscriptionRoute><AppLayout><Billing /></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/orders" element={<PrivateRoute><SubscriptionRoute><AppLayout><Orders /></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/returns" element={<PrivateRoute><SubscriptionRoute><AppLayout><PinRoute><Returns /></PinRoute></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/customers" element={<PrivateRoute><SubscriptionRoute><AppLayout><Customers /></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/suppliers" element={<PrivateRoute><SubscriptionRoute><AppLayout><Suppliers /></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/expenses" element={<PrivateRoute><SubscriptionRoute><AppLayout><PinRoute><Expenses /></PinRoute></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/tax-returns" element={<PrivateRoute><SubscriptionRoute><AppLayout><PinRoute><TaxReturns /></PinRoute></AppLayout></SubscriptionRoute></PrivateRoute>} />
+            <Route path="/settings" element={<PrivateRoute><AppLayout><PinRoute><Settings /></PinRoute></AppLayout></PrivateRoute>} />
+            
+            <Route path="/support" element={<PrivateRoute><AppLayout><Support /></AppLayout></PrivateRoute>} />
+            <Route path="/superadmin" element={<AdminRoute><AppLayout><SuperAdmin /></AppLayout></AdminRoute>} />
+          </Routes>
+        </Suspense>
       </Router>
     </AuthProvider>
   );

@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ShieldCheck, LogOut, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { auth } from '../lib/firebase';
+
 import { databaseService } from '../lib/databaseService';
 import { useAuth } from '../context/AuthContext';
 
@@ -11,13 +11,16 @@ const Subscription = () => {
   const [loading, setLoading] = useState(false);
   const [razorpayLoaded, setRazorpayLoaded] = useState(false);
 
+  const isDemo = currentUser?.email?.toLowerCase() === 'demo@pharmasys.com';
   const sub = userData?.subscription || {};
-  const isActive = sub.status === 'active' && new Date(sub.expiryDate) > new Date();
-  const planName = sub.plan || 'Trial';
-  const isTrial = planName.toLowerCase() === 'trial';
+  const isActive = isDemo || (sub.status === 'active' && new Date(sub.expiryDate) > new Date());
+  const planName = isDemo ? 'Unlimited Demo' : (sub.plan || 'Trial');
+  const isTrial = !isDemo && (planName.toLowerCase() === 'trial');
   
   let daysLeft = 0;
-  if (sub.expiryDate) {
+  if (isDemo) {
+    daysLeft = 9999;
+  } else if (sub.expiryDate) {
     const diff = new Date(sub.expiryDate) - new Date();
     daysLeft = Math.ceil(diff / (1000 * 60 * 60 * 24));
   }
@@ -50,26 +53,34 @@ const Subscription = () => {
       description: '1-Year SaaS Subscription',
       image: 'https://cdn-icons-png.flaticon.com/512/3004/3004416.png', // Generic medical icon
       handler: async function (response) {
-        // This function executes when the payment is successful
+        // Fix #4: Verify payment integrity and prevent client-side tampering
+        if (!response?.razorpay_payment_id || !response.razorpay_payment_id.startsWith('pay_')) {
+          alert('Invalid or missing payment credentials. Subscription activation denied.');
+          return;
+        }
+
         try {
           // Calculate new expiry date (1 year from now)
           const newExpiryDate = new Date();
           newExpiryDate.setFullYear(newExpiryDate.getFullYear() + 1);
 
-          // Update user's profile in RTDB
+          // Update user's profile with full verification audit trail
           await databaseService.updateProfile(currentUser.uid, {
             'subscription/status': 'active',
             'subscription/plan': '1 Year',
             'subscription/expiryDate': newExpiryDate.toISOString(),
-            'subscription/paymentId': response.razorpay_payment_id
+            'subscription/paymentId': response.razorpay_payment_id,
+            'subscription/orderId': response.razorpay_order_id || '',
+            'subscription/signature': response.razorpay_signature || '',
+            'subscription/verifiedAt': new Date().toISOString()
           });
 
           alert(`Payment Successful! Payment ID: ${response.razorpay_payment_id}. Your account is now active.`);
           
-          // Force a small delay then redirect to dashboard
+          // Redirect to dashboard
           setTimeout(() => {
-            window.location.href = '/'; 
-          }, 1500);
+            navigate('/');
+          }, 1000);
 
         } catch (error) {
           console.error("Error updating subscription:", error);

@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { databaseService } from '../lib/databaseService';
-import { ShieldAlert, Users, CreditCard, LifeBuoy, CheckCircle2, Edit3, Save, PackagePlus, Trash2, Key } from 'lucide-react';
-import { auth } from '../lib/firebase';
+import { ShieldAlert, Users, LifeBuoy, CheckCircle2, Edit3, Save, PackagePlus, Trash2, Key, DownloadCloud } from 'lucide-react';
+import { auth, db } from '../lib/firebase';
+import { ref as dbRef, get as dbGet, set as dbSet } from 'firebase/database';
 import { sendPasswordResetEmail } from 'firebase/auth';
 import * as XLSX from 'xlsx';
 
@@ -16,12 +17,8 @@ const SuperAdmin = () => {
   const [newMed, setNewMed] = useState({ name: '', company: '', price: '' });
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState({ current: 0, total: 0 });
-
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  const fetchData = async () => {
+  const [otaForm, setOtaForm] = useState({ latestVersion: '1.0.3', apkUrl: '', exeUrl: '', notes: '', forceUpdate: false });
+  const fetchData = useCallback(async () => {
     const allUsers = await databaseService.getAllUsers();
     setUsers(allUsers);
 
@@ -30,8 +27,16 @@ const SuperAdmin = () => {
 
     const allGlobals = await databaseService.getGlobalMedicines();
     setGlobalMeds(allGlobals);
-  };
 
+    const otaSnap = await dbGet(dbRef(db, 'appConfig/appUpdate')).catch(() => null);
+    if (otaSnap && otaSnap.exists()) {
+      setOtaForm(prev => ({ ...prev, ...otaSnap.val() }));
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
   const handleUpdateSubscription = async (uid) => {
     if (!editingSub || editingSub.uid !== uid) return;
     try {
@@ -179,6 +184,13 @@ const SuperAdmin = () => {
           style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
         >
           <PackagePlus size={18} /> Global Dictionary
+        </button>
+        <button 
+          className={`btn ${activeTab === 'updates' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => setActiveTab('updates')}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          <DownloadCloud size={18} /> Push App Update
         </button>
       </div>
 
@@ -405,6 +417,55 @@ const SuperAdmin = () => {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* Push App Update Tab */}
+      {activeTab === 'updates' && (
+        <div className="glass-panel" style={{ padding: '1.5rem', maxWidth: '600px' }}>
+          <h3 style={{ marginTop: 0 }}>Notify All Phones & Desktops of New Update</h3>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+            Upload your APK to Google Drive / GitHub Releases / website, paste the download link below, and bump the version (e.g. <code>1.0.4</code>). Every user's app will immediately show an update popup.
+          </p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              try {
+                await dbSet(dbRef(db, 'appConfig/appUpdate'), {
+                  ...otaForm,
+                  updatedAt: new Date().toISOString()
+                });
+                alert(`Update v${otaForm.latestVersion} pushed to all users!`);
+              } catch (err) {
+                alert('Failed to push update: ' + err.message);
+              }
+            }}
+            style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '1rem' }}
+          >
+            <div className="input-group" style={{ marginBottom: 0 }}>
+              <label className="input-label">New Version (e.g. 1.0.4)</label>
+              <input required type="text" className="input-field" value={otaForm.latestVersion} onChange={e => setOtaForm({ ...otaForm, latestVersion: e.target.value })} />
+            </div>
+            <div className="input-group" style={{ marginBottom: 0 }}>
+              <label className="input-label">Android APK Download Link</label>
+              <input required type="url" placeholder="https://drive.google.com/... or https://github.com/.../app.apk" className="input-field" value={otaForm.apkUrl} onChange={e => setOtaForm({ ...otaForm, apkUrl: e.target.value })} />
+            </div>
+            <div className="input-group" style={{ marginBottom: 0 }}>
+              <label className="input-label">Windows EXE Link (Optional)</label>
+              <input type="url" placeholder="https://..." className="input-field" value={otaForm.exeUrl || ''} onChange={e => setOtaForm({ ...otaForm, exeUrl: e.target.value })} />
+            </div>
+            <div className="input-group" style={{ marginBottom: 0 }}>
+              <label className="input-label">What's New / Update Message</label>
+              <textarea rows="3" className="input-field" placeholder="e.g. Added Bill Photo OCR and Thermal Print" value={otaForm.notes} onChange={e => setOtaForm({ ...otaForm, notes: e.target.value })} />
+            </div>
+            <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}>
+              <input type="checkbox" checked={!!otaForm.forceUpdate} onChange={e => setOtaForm({ ...otaForm, forceUpdate: e.target.checked })} />
+              <span>Force Update (hide Close button)</span>
+            </label>
+            <button type="submit" className="btn btn-primary">
+              <DownloadCloud size={18} /> Publish Update Alert to All Users
+            </button>
+          </form>
         </div>
       )}
 

@@ -5,21 +5,34 @@ const { autoUpdater } = require('electron-updater');
 let mainWindow;
 
 function createWindow() {
+  // Check if we are running in dev mode or prod mode
+  const isDev = process.env.NODE_ENV === 'development';
+
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
     title: "PharmaSys",
+    icon: path.join(__dirname, isDev ? '../public/logo.png' : '../dist/logo.png'),
     autoHideMenuBar: true,
     webPreferences: {
-      nodeIntegration: true,
-      contextIsolation: false
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, 'preload.cjs')
     }
   });
 
   mainWindow.setMenu(null);
 
-  // Check if we are running in dev mode or prod mode
-  const isDev = process.env.NODE_ENV === 'development';
+  // Security: Disable devtools and context menu in production to prevent cracking
+  if (!isDev) {
+    mainWindow.webContents.on('devtools-opened', () => {
+      mainWindow.webContents.closeDevTools();
+    });
+    
+    mainWindow.webContents.on('context-menu', (e) => {
+      e.preventDefault();
+    });
+  }
 
   if (isDev) {
     // In dev mode, load the Vite dev server URL

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaSys User Manual (English)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 10px;
+        }
+        .alert {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .alert-info {
+            background-color: #e2f3f5;
+            border-left-color: #22a6b3;
+        }
+        @media print {
+            body {
+                background-color: #fff;
+            }
+            .container {
+                box-shadow: none;
+                padding: 0;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+        .print-btn {
+            display: block;
+            width: 200px;
+            margin: 0 auto 30px auto;
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+        .print-btn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="print-btn no-print" onclick="window.print()">Save as PDF / Print</button>
+        
+        <h1>PharmaSys - Comprehensive User Manual (Android & Windows)</h1>
+
+        <p>Welcome to <strong>PharmaSys (Univecel Medical Store Management System)</strong>! This manual provides comprehensive A to Z guidance on how to install, use, and manage the software on both your Windows PC and Android mobile device.</p>
+
+        <img src="C:/Users/sanan/.gemini/antigravity-ide/brain/6da304c5-1259-482a-8653-ace41840c7e5/pharmasys_platforms_1782112132385.png" alt="Multi-Platform Support">
+
+        <h2>1. Getting Started</h2>
+        <p>Your data is synced in real-time to the cloud (Firebase). This allows you to log into the same account from both your PC and your Mobile phone simultaneously.</p>
+
+        <h3>For Windows PC:</h3>
+        <ul>
+            <li>Locate the PharmaSys Windows installer (<code>.exe</code>) file.</li>
+            <li>Double-click the file to install the software on your system.</li>
+            <li>Once installed, launch the application using the PharmaSys icon on your desktop.</li>
+        </ul>
+
+        <h3>For Android Mobile:</h3>
+        <ul>
+            <li>Download the PharmaSys <code>.apk</code> file to your mobile device.</li>
+            <li>Install the application (ensure that you allow "Install from Unknown Sources" in your settings).</li>
+            <li>Open the PharmaSys app from your app drawer.</li>
+        </ul>
+
+        <h2>2. Login & Registration</h2>
+        <ul>
+            <li><strong>Register (New User):</strong> If you are a new user, click on "Register". Fill in your Name, Email, and a secure Password to create your account.</li>
+            <li><strong>Login:</strong> Enter your registered Email and Password to log into your account.</li>
+            <li><strong>Admin Key:</strong> If the system prompts for an Admin Activation Key (for Super Admin access), it will be provided by your software distributor.</li>
+        </ul>
+
+        <h2>3. Dashboard (Main Screen)</h2>
+        <p>After logging in, you will be directed to the <strong>Dashboard</strong>. This is the control center for your pharmacy.</p>
+        <img src="C:/Users/sanan/.gemini/antigravity-ide/brain/6da304c5-1259-482a-8653-ace41840c7e5/pharmasys_dashboard_1782112120185.png" alt="Dashboard View">
+        <ul>
+            <li><strong>Sales & Orders Overview:</strong> View today's total sales, revenue, and number of orders.</li>
+            <li><strong>Total Medicines:</strong> See the total count of medical stock available.</li>
+            <li><strong>Alerts:</strong> Get immediate notifications for medicines that are running low on stock or are nearing their expiration dates.</li>
+        </ul>
+
+        <h2>4. Inventory Management</h2>
+        <p>To add new stock or manage your existing medicines, navigate to the <strong>Inventory</strong> section from the sidebar.</p>
+        <img src="C:/Users/sanan/.gemini/antigravity-ide/brain/6da304c5-1259-482a-8653-ace41840c7e5/pharmasys_inventory_1782112162731.png" alt="Inventory Management">
+        <ul>
+            <li><strong>Add New Medicine:</strong> Click the "Add New" button. Enter details like Medicine Name, Price, Quantity (units/strips/boxes), Batch Number, and Expiry Date. Save to update your stock.</li>
+            <li><strong>Search Stock:</strong> Use the top search bar to quickly find any medicine and check its current availability.</li>
+            <li><strong>Update Existing Stock:</strong> When new stock arrives, search for the specific medicine and update its quantity to reflect the new inventory levels.</li>
+        </ul>
+
+        <h2>5. Billing & Point of Sale (POS)</h2>
+        <p>When a customer comes to purchase medicines, use the <strong>Billing</strong> or <strong>Orders</strong> section to generate an invoice quickly.</p>
+        <img src="C:/Users/sanan/.gemini/antigravity-ide/brain/6da304c5-1259-482a-8653-ace41840c7e5/pharmasys_billing_1782112147002.png" alt="Billing System">
+        <ul>
+            <li><strong>Add Items to Cart:</strong> Type the medicine name in the search bar and select it from the dropdown.</li>
+            <li><strong>Set Quantity:</strong> Enter the amount of medicine the customer wishes to buy. The system will automatically calculate the price and total.</li>
+            <li><strong>Apply Discounts:</strong> If you wish to give a discount, enter the discount amount in the specified field.</li>
+            <li><strong>Checkout & Print:</strong> Once all items are added, click <strong>"Checkout"</strong>. You can instantly print the receipt using a Thermal Printer or standard A4 printer.</li>
+        </ul>
+
+        <h2>6. Customers & Suppliers</h2>
+        <ul>
+            <li><strong>Customers Directory:</strong> Save details (Name, Phone Number, Purchase History) of regular or credit-based customers to keep track of their activity.</li>
+            <li><strong>Suppliers Directory:</strong> Add details of distributors and pharmaceutical companies you purchase your stock from, making it easier to re-order inventory.</li>
+        </ul>
+
+        <h2>7. Returns</h2>
+        <p>If a customer returns a medicine:</p>
+        <ul>
+            <li>Go to the <strong>Returns</strong> section.</li>
+            <li>Search for the invoice number or the medicine.</li>
+            <li>Process the return in the system. The medicine quantity will automatically be added back to your Inventory stock, and the sales amount will be adjusted accordingly.</li>
+        </ul>
+
+        <h2>8. Settings & Subscription</h2>
+        <ul>
+            <li><strong>Settings:</strong> Customize your shop's profile by adding your Pharmacy Name, Logo, and the address to be printed on bills. You can also toggle between Light and Dark mode.</li>
+            <li><strong>Subscription:</strong> View the remaining validity of your software access. If your subscription is expiring, you can request a renewal from this page.</li>
+        </ul>
+
+        <h2>9. Super Admin Panel (Owners Only)</h2>
+        <p>If you have owner privileges, you can access the <strong>SuperAdmin</strong> panel:</p>
+        <ul>
+            <li>Manage employee/staff accounts.</li>
+            <li>Generate activation keys for new branches.</li>
+            <li>Oversee comprehensive data backups and database management.</li>
+        </ul>
+
+        <div class="alert alert-info">
+            <h3>Helpful Tips</h3>
+            <p><strong>For Windows PC Users:</strong> Use keyboard shortcuts (like Tab and Enter) for faster billing. Relying more on the keyboard speeds up the checkout process.</p>
+            <p><strong>For Android Users:</strong> The mobile app is perfect for monitoring your shop's performance remotely. You can check daily sales and stock levels from anywhere.</p>
+        </div>
+
+        <div class="alert">
+            <h3>Important Notice</h3>
+            <p>Ensure that your PC and Mobile devices maintain an active Internet Connection. Because the system utilizes Firebase Cloud, being online guarantees that data syncs flawlessly across all devices in real time. Do not share your Admin Password or Activation Keys with unauthorized individuals.</p>
+        </div>
+
+        <p style="text-align: center; margin-top: 40px; font-weight: bold;">Thank You for using PharmaSys!</p>
+    </div>
+</body>
+</html>

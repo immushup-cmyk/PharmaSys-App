@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useState } from 'react';
+import { ADMIN_EMAILS } from '../App';
+import { Link, useNavigate } from 'react-router-dom';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../lib/firebase';
 import { databaseService } from '../lib/databaseService';
-import { Store, Lock, Mail, AlertCircle, User } from 'lucide-react';
+import { Lock, Mail, AlertCircle, User } from 'lucide-react';
 
 const Register = () => {
   const [storeName, setStoreName] = useState('');
@@ -24,6 +25,12 @@ const Register = () => {
       return;
     }
 
+    // Fix #7: Prevent unauthorized registration with administrative accounts
+    if (ADMIN_EMAILS.includes(email.toLowerCase().trim())) {
+      setError('This email address is restricted and cannot be registered via public signup.');
+      return;
+    }
+
     setLoading(true);
     
     try {
@@ -34,10 +41,11 @@ const Register = () => {
       const trialEndDate = new Date();
       trialEndDate.setDate(trialEndDate.getDate() + 7);
 
-      // Setup Initial Store Profile in RTDB
+      // Setup Initial Store Profile in RTDB with unprivileged user role
       await databaseService.createProfile(user.uid, {
         storeName: storeName,
         email: email,
+        role: 'user',
         createdAt: new Date().toISOString(),
         subscription: {
           status: 'active',
@@ -48,7 +56,7 @@ const Register = () => {
       });
       
       alert('Welcome! Your 7-Days Free Trial has been activated successfully.');
-      window.location.href = '/dashboard';
+      navigate('/dashboard');
     } catch (err) {
       setError(err.message || 'Failed to register account.');
     } finally {
@@ -58,12 +66,25 @@ const Register = () => {
 
   return (
     <div className="auth-container">
-      <div className="glass-panel auth-card">
-        <div className="auth-header">
-          <div className="auth-icon-container">
-            <Store size={32} />
+      {/* Branding Section (Left Side) */}
+      <div className="auth-branding">
+        <div className="branding-logo">
+          <img src="./logo.png" alt="PharmaSys Logo" style={{ width: '48px', height: '48px', borderRadius: '12px', objectFit: 'cover' }} />
+          <h1 style={{ color: 'white', fontSize: '3rem', fontWeight: 'bold', margin: 0 }}>PharmaSys</h1>
+        </div>
+        <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '1.2rem', marginTop: '1rem', maxWidth: '450px', lineHeight: '1.6' }}>
+          Advanced Medical Store Management System. Manage your inventory, billing, and taxes effortlessly in one place.
+        </p>
+      </div>
+
+      {/* Registration Form (Right Side) */}
+      <div className="auth-form-wrapper">
+        <div className="glass-panel auth-card">
+          <div className="auth-header">
+          <div className="auth-icon-container" style={{ background: 'transparent', boxShadow: 'none' }}>
+            <img src="./logo.png" alt="Logo" style={{ width: '32px', height: '32px', borderRadius: '8px', objectFit: 'cover' }} />
           </div>
-          <h2 className="auth-title">Create Account</h2>
+          <h2 className="auth-title" style={{ fontSize: '1.5rem', marginBottom: '0.2rem' }}>Create Account</h2>
           <p className="auth-subtitle">Get started with PharmaSys</p>
         </div>
 
@@ -136,6 +157,7 @@ const Register = () => {
         <div className="auth-footer">
           <span style={{ color: 'var(--text-secondary)' }}>Already have an account? </span>
           <Link to="/login" className="auth-link">Log in instead</Link>
+        </div>
         </div>
       </div>
     </div>
